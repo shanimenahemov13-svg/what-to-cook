@@ -58,3 +58,8 @@ def test_shopping_list_merges_and_sorts():
 def test_every_ingredient_gives_recipes():
     for name in m.load_ingredients()["name"]:
         assert c.recommend({name: T + timedelta(days=9)}, R, L, 60, False, 2, T), name
+
+
+def test_every_recipe_is_full():
+    for r in R.to_dict("records"):
+        assert "," in r["quantities"] and " / " in r["steps"], r["name"]

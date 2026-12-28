@@ -75,7 +75,7 @@ st.markdown(
     .soon {color: #9A5200;}
     .bad {color: var(--red);}
 
-    .grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; margin-top: 18px;}
+    .grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; margin-top: 18px; align-items: start;}
     .card {border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid #E8E4DE;}
     .pic {position: relative; min-height: 210px; background-size: cover; background-position: center;
           display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 3.6rem;}
@@ -90,7 +90,9 @@ st.markdown(
     .card details {margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px;}
     .card summary {cursor: pointer; font-weight: 700;}
     .card summary:hover {color: var(--red);}
-    .card details p {margin: 8px 0 0;}
+    .card details > b {display: block; margin-top: 14px;}
+    .card ul, .card ol {margin: 6px 0 0; padding: 0 20px 0 0;}
+    .card li {margin: 0 0 6px; padding: 0; font-family: 'Heebo', Arial, sans-serif;}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -213,6 +215,15 @@ shown = results[:6]
 if pantry and not results:
     st.warning("לא נמצא מתכון מתאים. נסו להוסיף מצרכים או להקל בסינון.")
 
+
+
+def full_recipe(recipe):
+    """בונה רשימת כמויות ושלבים ממוספרים מתוך הטקסט שבטבלה."""
+    amounts = "".join(f"<li>{x}</li>" for x in recipe["quantities"].split(", "))
+    steps = "".join(f"<li>{x}</li>" for x in recipe["steps"].split(" / "))
+    return f"<b>מצרכים ל-2 מנות בערך</b><ul>{amounts}</ul><b>הכנה</b><ol>{steps}</ol>"
+
+
 cards = ""
 for r in shown:
     missing = (f'<div class="line"><b>חסר</b>{", ".join(r["missing"])}</div>'
@@ -225,9 +236,11 @@ for r in shown:
         + f'<div class="body"><span class="name">{r["name"]}</span>'
         f'<div class="meta">{r["minutes"]} דקות · {r["difficulty"]}</div>'
         f'<div class="line"><b>יש לי</b>{", ".join(r["have"])}</div>{missing}{rescued}'
-        f'<details><summary>אופן ההכנה</summary><p>{r["instructions"]}</p></details></div></div>')
+        f'<details><summary>למתכון המלא</summary>{full_recipe(r)}</details></div></div>')
 if cards:
     html(f'<div class="grid">{cards}</div>')
+    st.caption("הכמויות והשלבים נכתבו בעזרת AI ולא נוסו במטבח. טעמו והתאימו, "
+               "וודאו שביצים, עוף, בשר ודגים מבושלים היטב.")
 
 # ---------- מסך 3: רשימת קניות ----------
 to_buy = controller.shopping_list(shown)
