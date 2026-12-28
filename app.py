@@ -200,8 +200,8 @@ for name, expiry in sorted(pantry.items(), key=lambda item: item[1]):
 # ---------- מסך 2: סינון והמלצות ----------
 st.header("2. מה אפשר לבשל")
 
-TIMES = {"עד 15 דקות": 15, "עד חצי שעה": 30, "עד שעה": 60, "הכול": 120}
-time_choice = st.radio("זמן הכנה", list(TIMES), index=2, horizontal=True)
+TIMES = {"עד 15 דקות": 15, "עד חצי שעה": 30, " עד ארבעים וחמש דקות" : 45,  "עד שעה": 60, "הכול": 120}
+time_choice = st.radio("זמן הכנה", list(TIMES), index=3 , horizontal=True)
 MISSING = {"כלום": 0, "מצרך אחד": 1, "עד 2": 2, "עד 4": 4}
 missing_choice = st.radio("כמה מצרכים מותר שיחסרו", list(MISSING), index=2, horizontal=True)
 difficulty = st.radio("רמת קושי", ["הכול", "קל", "בינוני", "מאתגר"], horizontal=True)
