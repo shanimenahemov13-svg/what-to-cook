@@ -29,11 +29,11 @@ def test_status_edges():
         ["פג תוקף", "להשתמש בקרוב", "להשתמש בקרוב", "תקין"]
 
 
-def test_tie_goes_to_faster_recipe():
+def test_tie_goes_to_recipe_using_more_ingredients():
     p = pantry(ביצים=20, עגבניות=2, בצל=20, שום=30, פלפל=5)
     r = c.recommend(p, R, L, today=T)
     assert [(x["name"], x["score"]) for x in r[:2]] == \
-        [("חביתת ירק", 100), ("שקשוקה", 100)]
+        [("שקשוקה", 100), ("חביתת ירק", 100)]
 
 
 def test_filters():
@@ -53,3 +53,8 @@ def test_shopping_list_merges_and_sorts():
     results = [{"name": "א", "missing": ["פסטה"]},
                {"name": "ב", "missing": ["בצל", "פסטה"]}]
     assert c.shopping_list(results) == [("פסטה", ["א", "ב"]), ("בצל", ["ב"])]
+
+
+def test_every_ingredient_gives_recipes():
+    for name in m.load_ingredients()["name"]:
+        assert c.recommend({name: T + timedelta(days=9)}, R, L, 60, False, 2, T), name

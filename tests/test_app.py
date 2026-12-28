@@ -1,4 +1,5 @@
 """מריץ את האפליקציה עצמה (בלי דפדפן) ובודק את התרחישים שבמסמך."""
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -18,8 +19,14 @@ def add(at, name, days=20):
     assert not at.exception
 
 
+def page_text(at):
+    return " ".join(m.value for m in at.markdown)
+
+
 def titles(at):
-    return [s.value for s in at.subheader]
+    """מוציא מכרטיסי המתכונים את השם והציון."""
+    found = re.findall(r'class="name">(.*?)</span><span class="score">(.*?)</span>', page_text(at))
+    return [f"{name} · {score}" for name, score in found]
 
 
 def test_1_recommends():
@@ -36,14 +43,14 @@ def test_2_urgent_item_goes_up():
     assert titles(at)[0] == "חביתת ירק · 100/100"
     add(at, "שום", 1)  # עדכון: השום עומד להתקלקל
     assert titles(at)[0] == "פסטה ברוטב עגבניות · 100/100"
-    assert any("מציל מקלקול: שום" in x.value for x in at.success)
+    assert "מציל מקלקול: שום" in page_text(at)
 
 
 def test_3_expired_not_used():
     at = start()
     add(at, "עוף", -1)
     assert titles(at) == []
-    assert any("פג תוקף" in m.value for m in at.markdown)
+    assert ">פג תוקף<" in page_text(at)
 
 
 def test_4_vegetarian():
@@ -59,7 +66,7 @@ def test_5_remove():
     at = start()
     add(at, "ביצים")
     next(b for b in at.button if b.label == "הסרה").click().run()
-    assert any("המזווה ריק" in i.value for i in at.info)
+    assert "המזווה ריק" in page_text(at)
 
 
 def test_6_difficulty_and_shopping_list():
@@ -68,6 +75,6 @@ def test_6_difficulty_and_shopping_list():
         add(at, n)
     assert any("רשימת קניות" in h.value for h in at.header)
     assert any("בצל" in x.label for x in at.checkbox)
-    at.radio[0].set_value("קל").run()
+    at.radio[2].set_value("קל").run()
     assert not at.exception and "חביתת ירק · 67/100" in titles(at)
     assert not any("שקשוקה" in t for t in titles(at))

@@ -93,8 +93,9 @@ def recommend(pantry, recipes, links, max_minutes=120, vegetarian_only=False,
             "rescued": sorted(needed & soon),
         })
 
-    # ציון גבוה קודם; בשוויון - פחות חוסרים, ואז המהיר יותר
-    results.sort(key=lambda r: (-r["score"], len(r["missing"]), r["minutes"]))
+    # ציון גבוה קודם; בשוויון - פחות חוסרים, אחר כך מי שמנצל יותר מצרכים, ואז המהיר
+    results.sort(key=lambda r: (-r["score"], len(r["missing"]),
+                                -len(r["have"]), r["minutes"]))
     return results
 
 
