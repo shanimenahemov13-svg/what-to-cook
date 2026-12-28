@@ -25,8 +25,8 @@ def page_text(at):
 
 def titles(at):
     """מוציא מכרטיסי המתכונים את השם והציון."""
-    found = re.findall(r'class="name">(.*?)</span><span class="score">(.*?)</span>', page_text(at))
-    return [f"{name} · {score}" for name, score in found]
+    found = re.findall(r'class="score">(.*?)</span>.*?class="name">(.*?)</span>', page_text(at))
+    return [f"{name} · {score}" for score, name in found]
 
 
 def test_1_recommends():

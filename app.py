@@ -4,6 +4,9 @@ VIEW - המסכים.  (גרסה ראשונה שנכתבה בעזרת AI - Claude
 מציג נתונים וקולט פעולות. כל חישוב נעשה ב-controller.py.
 הרצה:  streamlit run app.py
 """
+import base64
+from pathlib import Path
+
 import streamlit as st
 
 import controller
@@ -21,18 +24,26 @@ st.markdown(
     .stApp summary, .stApp .card, .stApp .item {font-family: 'Heebo', Arial, sans-serif;}
     .stApp h1, .stApp h2, .stApp p, .stApp label {color: var(--ink); text-align: right;}
     header[data-testid="stHeader"] {background: transparent;}
-    .block-container {max-width: 780px; padding-top: 3.5rem;}
+    .block-container {max-width: 980px; padding-top: 3.5rem;}
 
-    .hero {border-top: 6px solid var(--red); border-bottom: 1px solid var(--ink); padding: 26px 0 30px;}
-    .stApp .hero h1 {font-size: clamp(2.6rem, 9vw, 4.4rem); font-weight: 900; line-height: 1;
+    .hero {display: grid; grid-template-columns: 1.1fr 1fr; background: #F4F1EC; border-radius: 28px;
+           overflow: hidden; min-height: 340px;}
+    .hero .words {padding: 44px 40px; align-self: center;}
+    .hero .pic {font-size: 5rem;}
+    .stApp .hero h1 {font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 900; line-height: 1.02;
                      letter-spacing: -.02em; padding: 0; margin: 0;}
-    .stApp .hero p {font-size: 1.15rem; margin: 16px 0 0; max-width: 30em;}
+    .stApp .hero p {font-size: 1.15rem; margin: 16px 0 0;}
+    @media (max-width: 640px) {
+        .hero {grid-template-columns: 1fr;}
+        .hero .pic {min-height: 200px; order: -1;}
+        .hero .words {padding: 26px 24px 30px;}
+    }
     .stApp h2 {font-size: 1.9rem; font-weight: 900; padding-top: 2.6rem;}
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {color: var(--soft); opacity: 1;}
 
     [data-testid="stSelectbox"] div, [data-testid="stSelectbox"] input, [data-testid="stSelectbox"] button,
     [data-testid="stDateInput"] div, [data-testid="stDateInput"] input, [data-testid="stDateInput"] button
-        {background-color: #fff; color: var(--ink); border-radius: 0;}
+        {background-color: #fff; color: var(--ink); border-radius: 12px;}
     [data-testid="stDateInput"] [role="group"] {direction: ltr;}
     [data-testid="stDateInput"] [role="spinbutton"] {color: var(--ink);}
     [data-testid="stSelectbox"] label div, [data-testid="stDateInput"] label div {background-color: transparent;}
@@ -44,7 +55,7 @@ st.markdown(
     [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type
         {background-color: var(--red); border-color: var(--red);}
 
-    .stApp button[kind="primary"] {background: var(--ink); border: none; border-radius: 0; min-height: 48px;}
+    .stApp button[kind="primary"] {background: var(--ink); border: none; border-radius: 99px; min-height: 50px;}
     .stApp button[kind="primary"]:hover {background: var(--red);}
     .stApp button[kind="primary"] p {color: #fff; font-weight: 700;}
     .stApp button[kind="secondary"] {background: transparent; border: none; border-radius: 0;}
@@ -64,18 +75,22 @@ st.markdown(
     .soon {color: #9A5200;}
     .bad {color: var(--red);}
 
-    .card {border-top: 2px solid var(--ink); padding: 18px 0 4px; margin-top: 14px;}
-    .top {display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;}
-    .name {font-size: 1.7rem; font-weight: 900; line-height: 1.15;}
-    .score {color: var(--red); font-size: 1.7rem; font-weight: 900; line-height: 1.15;
-            direction: ltr; white-space: nowrap;}
+    .grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; margin-top: 18px;}
+    .card {border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid #E8E4DE;}
+    .pic {position: relative; min-height: 210px; background-size: cover; background-position: center;
+          display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 3.6rem;}
+    .score {position: absolute; top: 14px; left: 14px; background: #fff; color: var(--ink); border-radius: 99px;
+            padding: 5px 14px; font-size: 1rem; font-weight: 900; direction: ltr;}
+    .body {padding: 18px 20px 20px;}
+    .name {display: block; font-size: 1.4rem; font-weight: 900; line-height: 1.2;}
     .meta {color: var(--soft); margin: 4px 0 12px;}
     .line {margin: 0 0 4px;}
     .line b {margin-left: 6px;}
-    .save {background: var(--red); color: #fff; display: inline-block; padding: 4px 12px; margin-top: 8px; font-weight: 700;}
-    [data-testid="stExpander"] details {background: #fff; border: none; border-radius: 0;}
-    [data-testid="stExpander"] summary {background: #fff; color: var(--ink); padding-right: 0;}
-    [data-testid="stExpander"] summary:hover {color: var(--red);}
+    .save {background: var(--red); color: #fff; display: inline-block; border-radius: 99px; padding: 4px 14px; margin-top: 8px; font-weight: 700;}
+    .card details {margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px;}
+    .card summary {cursor: pointer; font-weight: 700;}
+    .card summary:hover {color: var(--red);}
+    .card details p {margin: 8px 0 0;}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -93,8 +108,62 @@ def html(text):
     st.markdown(text, unsafe_allow_html=True)
 
 
-html('<div class="hero"><h1>מה מבשלים ממה שיש?</h1>'
-     '<p>מוסיפים מה שיש במקרר, ומקבלים מתכונים לפני שהאוכל מתקלקל</p></div>')
+# ---------- תמונות ----------
+# תמונה מהתיקייה images לפי סוג המנה. אם אין קובץ מתאים - מציגים איור של המצרכים.
+IMAGES = Path(__file__).parent / "images"
+EMOJI = {
+    "עגבניות": "🍅", "רסק עגבניות": "🍅", "בצל": "🧅", "שום": "🧄", "פלפל": "🫑", "מלפפון": "🥒",
+    "גזר": "🥕", "קישוא": "🥒", "תפוחי אדמה": "🥔", "בטטה": "🍠", "פטריות": "🍄", "לימון": "🍋",
+    "אפונה": "🫛", "חציל": "🍆", "כרוב": "🥬", "ברוקולי": "🥦", "תרד": "🌿", "תירס": "🌽",
+    "ביצים": "🥚", "חלב": "🥛", "שמנת": "🥛", "יוגורט": "🥛", "קוטג'": "🥛", "חמאה": "🧈",
+    "גבינה צהובה": "🧀", "גבינה בולגרית": "🧀", "עוף": "🍗", "בשר טחון": "🥩", "סלמון": "🐟",
+    "טונה": "🐟", "פסטה": "🍝", "אורז": "🍚", "קוסקוס": "🍚", "לחם": "🍞", "קמח": "🌾",
+    "שיבולת שועל": "🌾", "עדשים": "🫘", "גרגירי חומוס": "🫘", "שעועית לבנה": "🫘",
+    "קרם קוקוס": "🥥", "תפוח": "🍎", "בננה": "🍌",
+}
+COLORS = {"eggs": "#FFE7A8", "pasta": "#FFD3BF", "salad": "#D5EBC8", "soup": "#FFDDB0",
+          "chicken": "#F9DDB8", "meat": "#F3C9C2", "fish": "#C9E3EE", "rice": "#EFE6D2",
+          "bread": "#F2DCC0", "sweet": "#F8D5DF", "veg": "#DDE8C6", "noa": "#FFC9B5"}
+
+
+def picture_type(recipe):
+    """מחליט איזו תמונה מתאימה למתכון, לפי השם והמצרכים."""
+    name, items = recipe["name"], set(recipe["have"] + recipe["missing"])
+    if "של נועה" in name:
+        return "noa"
+    if any(w in name for w in ("פנקייק", "פרנץ", "עוגיות", "דייס", "שייק", "קרפים", "אפויים", "יוגורט")):
+        return "sweet"
+    for word, kind in (("מרק", "soup"), ("סלט", "salad"), ("פסטה", "pasta"), ("לחם", "bread"), ("טוסט", "bread")):
+        if word in name:
+            return kind
+    for item, kind in (("עוף", "chicken"), ("בשר טחון", "meat"), ("סלמון", "fish"), ("טונה", "fish"),
+                       ("אורז", "rice"), ("קוסקוס", "rice"), ("לחם", "bread"), ("ביצים", "eggs")):
+        if item in items:
+            return kind
+    return "veg"
+
+
+@st.cache_data
+def load_picture(kind):
+    for path in sorted(IMAGES.glob(f"{kind}.*")):
+        suffix = path.suffix.lower().strip(".").replace("jpg", "jpeg")
+        if suffix in ("jpeg", "png", "webp"):
+            return f"data:image/{suffix};base64,{base64.b64encode(path.read_bytes()).decode()}"
+    return None
+
+
+def picture(kind, items, extra=""):
+    photo = load_picture(kind)
+    if photo:
+        return f'<div class="pic" style="background-image:url({photo})">{extra}</div>'
+    icons = list(dict.fromkeys(EMOJI[x] for x in items if x in EMOJI))[:3] or ["🍽️"]
+    return (f'<div class="pic" style="background:{COLORS.get(kind, "#F4D9C6")}">'
+            + "".join(f"<span>{icon}</span>" for icon in icons) + f"{extra}</div>")
+
+
+html('<div class="hero"><div class="words"><h1>מה מבשלים ממה שיש?</h1>'
+     '<p>מוסיפים מה שיש במקרר, ומקבלים מתכונים לפני שהאוכל מתקלקל</p></div>'
+     + picture("hero", ["עגבניות", "ביצים", "חציל"]) + '</div>')
 st.caption("הגרסה הראשונה של האפליקציה נבנתה בעזרת AI (Claude).")
 
 # ---------- מסך 1: המזווה שלי ----------
@@ -139,23 +208,26 @@ vegetarian_only = st.checkbox("רק צמחוני")
 results = controller.recommend(pantry, recipes, links, TIMES[time_choice],
                                vegetarian_only, MISSING[missing_choice],
                                difficulty=None if difficulty == "הכול" else difficulty)
-shown = results[:5]
+shown = results[:6]
 
 if pantry and not results:
     st.warning("לא נמצא מתכון מתאים. נסו להוסיף מצרכים או להקל בסינון.")
 
+cards = ""
 for r in shown:
-    have = f'<div class="line"><b>יש לי</b>{", ".join(r["have"])}</div>'
     missing = (f'<div class="line"><b>חסר</b>{", ".join(r["missing"])}</div>'
                if r["missing"] else "")
     rescued = (f'<div class="save">מציל מקלקול: {", ".join(r["rescued"])}</div>'
                if r["rescued"] else "")
-    html(f'<div class="card"><div class="top"><span class="name">{r["name"]}</span>'
-         f'<span class="score">{r["score"]}/100</span></div>'
-         f'<div class="meta">{r["minutes"]} דקות · {r["difficulty"]}</div>'
-         f'{have}{missing}{rescued}</div>')
-    with st.expander("אופן ההכנה"):
-        st.write(r["instructions"])
+    score = f'<span class="score">{r["score"]}/100</span>'
+    cards += (
+        '<div class="card">' + picture(picture_type(r), r["have"] + r["missing"], score)
+        + f'<div class="body"><span class="name">{r["name"]}</span>'
+        f'<div class="meta">{r["minutes"]} דקות · {r["difficulty"]}</div>'
+        f'<div class="line"><b>יש לי</b>{", ".join(r["have"])}</div>{missing}{rescued}'
+        f'<details><summary>אופן ההכנה</summary><p>{r["instructions"]}</p></details></div></div>')
+if cards:
+    html(f'<div class="grid">{cards}</div>')
 
 # ---------- מסך 3: רשימת קניות ----------
 to_buy = controller.shopping_list(shown)
