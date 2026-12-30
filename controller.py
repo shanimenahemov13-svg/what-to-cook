@@ -109,3 +109,11 @@ def shopping_list(results):
         for item in recipe["missing"]:
             needed_for.setdefault(item, []).append(recipe["name"])
     return sorted(needed_for.items(), key=lambda pair: (-len(pair[1]), pair[0]))
+
+
+def build_rating(recipe, rating):
+    """מכין שורה אחת לטבלת הדירוגים. הציון וההצלה נלקחים מהתוצאה, לא מהמשתמש."""
+    if rating not in (1, 2, 3, 4, 5):
+        raise ValueError("הדירוג חייב להיות בין 1 ל-5")
+    return {"recipe": recipe["name"], "score": recipe["score"], "rating": rating,
+            "rescued": "כן" if recipe["rescued"] else "לא"}

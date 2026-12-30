@@ -55,9 +55,9 @@ st.markdown(
     [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type
         {background-color: var(--red); border-color: var(--red);}
 
-    .stApp button[kind="primary"] {background: var(--ink); border: none; border-radius: 99px; min-height: 50px;}
-    .stApp button[kind="primary"]:hover {background: var(--red);}
-    .stApp button[kind="primary"] p {color: #fff; font-weight: 700;}
+    .stApp button[kind^="primary"] {background: var(--ink); border: none; border-radius: 99px; min-height: 50px;}
+    .stApp button[kind^="primary"]:hover {background: var(--red);}
+    .stApp button[kind^="primary"] p {color: #fff; font-weight: 700;}
     .stApp button[kind="secondary"] {background: transparent; border: none; border-radius: 0;}
     .stApp button[kind="secondary"] p {text-decoration: underline; text-underline-offset: 4px;}
     .stApp button[kind="secondary"]:hover p {color: var(--red);}
@@ -178,7 +178,7 @@ if choice:
     expiry = st.date_input("תאריך תפוגה",
                            value=controller.suggest_expiry(shelf_life[choice]),
                            format="DD/MM/YYYY", key=f"exp_{choice}")
-    st.caption("התאריך הוא הערכה בלבד. עדכנו אותו לפי מה שכתוב על האריזה.") 
+    st.caption("התאריך הוא הערכה בלבד. עדכנו אותו לפי מה שכתוב על האריזה.")
     st.caption("המצרך כבר במזווה? הוסיפו אותו שוב כדי לעדכן את התאריך.")
     if st.button("הוספה למזווה", type="primary", width="stretch"):
         controller.add_item(pantry, choice, expiry)
@@ -238,16 +238,38 @@ for r in shown:
         f'<div class="meta">{r["minutes"]} דקות · {r["difficulty"]}</div>'
         f'<div class="line"><b>יש לי</b>{", ".join(r["have"])}</div>{missing}{rescued}'
         f'<details><summary>למתכון המלא</summary>{full_recipe(r)}</details></div></div>')
-if cards: 
+if cards:
     st.caption("הציון: כמה מהמצרכים יש לכם. כשמשהו עומד להתקלקל, 30 מהנקודות הן על ניצול שלו.")
     html(f'<div class="grid">{cards}</div>')
     st.caption("הכמויות והשלבים נכתבו בעזרת AI ולא נוסו במטבח, חוץ מ\"שקשוקה של נועה\". טעמו והתאימו, "
                "וודאו שביצים, עוף, בשר ודגים מבושלים היטב.")
 
-# ---------- מסך 3: רשימת קניות ----------
+# ---------- מסך 3: דירוג ----------
+rated = st.session_state.setdefault("rated", [])
+if st.session_state.pop("thanks", False):
+    st.success("תודה! הדירוג נשמר.")
+to_rate = {r["name"]: r for r in shown if r["name"] not in rated}
+if to_rate:
+    st.header("3. מה דעתכם?")
+    with st.form("rating"):
+        name = st.selectbox("איזה מתכון לדרג", list(to_rate))
+        rating = st.radio("כמה ההמלצה מתאימה לכם? (1 = בכלל לא, 5 = מאוד)", [1, 2, 3, 4, 5],
+                          index=None, horizontal=True)
+        st.caption("הדירוג אנונימי. נשמרים רק שם המתכון, הציון שלו, הדירוג והאם הוא מציל מצרך.")
+        sent = st.form_submit_button("שליחת הדירוג", type="primary", width="stretch")
+    if sent and rating is None:
+        st.warning("בחרו דירוג בין 1 ל-5.")
+    elif sent and model.save_rating(controller.build_rating(to_rate[name], rating)):
+        rated.append(name)
+        st.session_state["thanks"] = True
+        st.rerun()
+    elif sent:
+        st.error("הדירוג לא נשמר. בדקו את החיבור ונסו שוב.")
+
+# ---------- מסך 4: רשימת קניות ----------
 to_buy = controller.shopping_list(shown)
 if to_buy:
-    st.header("3. רשימת קניות")
+    st.header("4. רשימת קניות")
     st.caption("מה שחסר למתכונים שמוצגים למעלה. קודם מה שמתאים להכי הרבה מתכונים.")
     for item, names in to_buy:
         st.checkbox(f"**{item}** · בשביל: {', '.join(names)}", key=f"buy_{item}")
