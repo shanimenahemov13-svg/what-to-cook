@@ -178,7 +178,8 @@ if choice:
     expiry = st.date_input("תאריך תפוגה",
                            value=controller.suggest_expiry(shelf_life[choice]),
                            format="DD/MM/YYYY", key=f"exp_{choice}")
-    st.caption("התאריך הוא הערכה בלבד. עדכנו אותו לפי מה שכתוב על האריזה.")
+    st.caption("התאריך הוא הערכה בלבד. עדכנו אותו לפי מה שכתוב על האריזה.") 
+    st.caption("המצרך כבר במזווה? הוסיפו אותו שוב כדי לעדכן את התאריך.")
     if st.button("הוספה למזווה", type="primary", width="stretch"):
         controller.add_item(pantry, choice, expiry)
         st.rerun()
@@ -237,7 +238,8 @@ for r in shown:
         f'<div class="meta">{r["minutes"]} דקות · {r["difficulty"]}</div>'
         f'<div class="line"><b>יש לי</b>{", ".join(r["have"])}</div>{missing}{rescued}'
         f'<details><summary>למתכון המלא</summary>{full_recipe(r)}</details></div></div>')
-if cards:
+if cards: 
+    st.caption("הציון: כמה מהמצרכים יש לכם. כשמשהו עומד להתקלקל, 30 מהנקודות הן על ניצול שלו.")
     html(f'<div class="grid">{cards}</div>')
     st.caption("הכמויות והשלבים נכתבו בעזרת AI ולא נוסו במטבח, חוץ מ\"שקשוקה של נועה\". טעמו והתאימו, "
                "וודאו שביצים, עוף, בשר ודגים מבושלים היטב.")
